@@ -9,7 +9,10 @@ module.exports = (err, req, res, next) => {
   if (error.name === 'ValidationError') {
     statusCode = 400;
     message = 'Please check the submitted fields.';
-    errors = Object.values(error.errors).map((item) => ({ field: item.path, message: item.message }));
+    errors = Object.values(error.errors).map((item) => ({
+      field: item.path,
+      message: item.message,
+    }));
   } else if (error.code === 11000) {
     statusCode = 409;
     message = 'An account with this email already exists.';

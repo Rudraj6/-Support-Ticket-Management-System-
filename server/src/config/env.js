@@ -16,7 +16,8 @@ function loadEnv() {
   };
   if (env.nodeEnv !== 'test') {
     const missing = ['mongoUri', 'jwtSecret'].filter((key) => !env[key]);
-    if (missing.length) throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+    if (missing.length)
+      throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
     if (env.jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters.');
   }
   return env;

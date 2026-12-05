@@ -2,10 +2,20 @@ const request = require('supertest');
 const createApp = require('../src/app');
 const User = require('../src/models/User');
 
-const config = { nodeEnv: 'test', jwtSecret: 'test-secret-that-is-long-enough-for-secure-testing', jwtExpiresIn: '7d', clientUrl: 'http://localhost:5173' };
+const config = {
+  nodeEnv: 'test',
+  jwtSecret: 'test-secret-that-is-long-enough-for-secure-testing',
+  jwtExpiresIn: '7d',
+  clientUrl: 'http://localhost:5173',
+};
 const app = createApp(config);
 
-async function createUser({ name = 'Test User', email, password = 'UserPassword123!', role = 'user' }) {
+async function createUser({
+  name = 'Test User',
+  email,
+  password = 'UserPassword123!',
+  role = 'user',
+}) {
   const user = await User.create({ name, email, password, role });
   return user;
 }

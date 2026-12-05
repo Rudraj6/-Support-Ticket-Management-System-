@@ -46,6 +46,7 @@ Express routes → validation → authentication / role checks → controllers
 - `client/src/components`: forms, navigation, status indicators, dialogs, and reusable page pieces.
 - `client/src/pages`: the user, administrator, and authentication screens.
 - `docs/screenshots`: assignment screenshot directory (capture the running app here before submission).
+- `docs/INTERVIEW_GUIDE.md`: feature-by-feature paths for explaining the code during review.
 
 ## Data model
 
@@ -57,19 +58,19 @@ Express routes → validation → authentication / role checks → controllers
 
 All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ success: false, message, errors? }`. Validation errors contain `{ field, message }` entries.
 
-| Method | Path | Access | Purpose |
-|---|---|---|---|
-| POST | `/auth/register` | Public, rate limited | Create a user account |
-| POST | `/auth/login` | Public, rate limited | Sign in and set the session cookie |
-| POST | `/auth/logout` | Public | Clear the session cookie |
-| GET | `/auth/me` | Signed in | Restore the current user |
-| GET, POST | `/tickets` | Signed in | List your tickets; create an Open ticket |
-| GET, PATCH, DELETE | `/tickets/:id` | Ticket owner | Read; edit or delete an Open ticket |
-| GET | `/admin/tickets` | Admin | Search, filter, sort, and paginate all tickets |
-| GET | `/admin/tickets/:id` | Admin | Read any ticket |
-| PATCH | `/admin/tickets/:id/status` | Admin | Change a ticket's status |
-| GET | `/admin/stats` | Admin | Get counts by status and total |
-| GET | `/health` | Public | Check API availability |
+| Method             | Path                        | Access               | Purpose                                        |
+| ------------------ | --------------------------- | -------------------- | ---------------------------------------------- |
+| POST               | `/auth/register`            | Public, rate limited | Create a user account                          |
+| POST               | `/auth/login`               | Public, rate limited | Sign in and set the session cookie             |
+| POST               | `/auth/logout`              | Public               | Clear the session cookie                       |
+| GET                | `/auth/me`                  | Signed in            | Restore the current user                       |
+| GET, POST          | `/tickets`                  | Signed in            | List your tickets; create an Open ticket       |
+| GET, PATCH, DELETE | `/tickets/:id`              | Ticket owner         | Read; edit or delete an Open ticket            |
+| GET                | `/admin/tickets`            | Admin                | Search, filter, sort, and paginate all tickets |
+| GET                | `/admin/tickets/:id`        | Admin                | Read any ticket                                |
+| PATCH              | `/admin/tickets/:id/status` | Admin                | Change a ticket's status                       |
+| GET                | `/admin/stats`              | Admin                | Get counts by status and total                 |
+| GET                | `/health`                   | Public               | Check API availability                         |
 
 Ticket list query options: `status`, `priority`, `search`, `page`, `limit` (maximum 50), `sort` (`createdAt`, `updatedAt`, `title`, `priority`, or `status`), and `order` (`asc` or `desc`).
 
@@ -102,6 +103,8 @@ Open the Vite URL printed by the client (normally `http://localhost:5173`). The 
 ```bash
 npm test          # API tests using a temporary MongoDB instance
 npm run build     # production client build
+npm run format    # format source code and docs for consistent reading
+npm run format:check # check the formatting without writing files
 npm start         # serve API and built client (NODE_ENV=production)
 npm run seed      # add missing demo accounts and tickets without duplicating them
 ```
@@ -112,10 +115,10 @@ The seed operation synchronizes the configured administrator's name, role, and p
 
 Set the seeded admin email and password in `server/.env`. Those values are the admin demo credentials; they are deliberately not committed to the repository. The seed creates these demo users with the initial password `UserDemoPass123!`:
 
-| Role | Email | Initial password |
-|---|---|---|
+| Role | Email              | Initial password   |
+| ---- | ------------------ | ------------------ |
 | User | `alex@example.com` | `UserDemoPass123!` |
-| User | `sam@example.com` | `UserDemoPass123!` |
+| User | `sam@example.com`  | `UserDemoPass123!` |
 
 Change demo credentials before exposing a deployment to anyone else.
 
@@ -139,9 +142,9 @@ Save screenshots of the desktop user dashboard, mobile ticket list, and administ
 
 AI tools were used for scaffolding, boilerplate, and tests. The candidate should review and understand the code before presenting it, and should be ready to explain the request flow, validation and authorization rules, database models, and tests.
 
-## Suggested Git history
+## Git history
 
-The workspace repository was empty when implementation began. This is the requested sequence of small, meaningful conventional commit messages; create these commits as the corresponding groups are staged:
+The repository contains the requested feature-by-feature conventional commits, plus follow-up fixes for development API routing, admin credential seeding, and empty admin filters. Use `git log --oneline` to review the complete history.
 
 1. `chore: init monorepo, gitignore, env examples`
 2. `feat(server): express app, db connection, error handling`

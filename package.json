@@ -3,15 +3,23 @@
   "version": "1.0.0",
   "private": true,
   "description": "An explainable full-stack support ticket management system.",
-  "workspaces": ["server", "client"],
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
     "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "npm --workspace server run dev",
-    "dev:client": "npm --workspace client run dev",
+    "dev:client": "node scripts/wait-for-api.js && npm --workspace client run dev",
     "build": "npm --workspace client run build",
+    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/**/*.js\" \"README.md\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/**/*.js\" \"README.md\" \"docs/**/*.md\"",
     "start": "npm --workspace server start",
     "test": "npm --workspace server test",
     "seed": "npm --workspace server run seed"
   },
-  "devDependencies": {"concurrently": "^9.1.0"}
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "prettier": "^3.10.2"
+  }
 }

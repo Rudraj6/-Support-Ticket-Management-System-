@@ -6,7 +6,9 @@ const createApp = require('./app');
 async function start() {
   const config = loadEnv();
   await connectDB(config.mongoUri);
-  const server = createApp(config).listen(config.port, () => console.log(`Support Desk API listening on port ${config.port}`));
+  const server = createApp(config).listen(config.port, () =>
+    console.log(`Support Desk API listening on port ${config.port}`),
+  );
 
   const shutdown = async () => {
     server.close(async () => {

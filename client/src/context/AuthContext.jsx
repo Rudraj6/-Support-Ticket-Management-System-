@@ -9,10 +9,19 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authMessage, setAuthMessage] = useState('');
 
-  const signOut = useCallback(() => { setUser(null); }, []);
+  const signOut = useCallback(() => {
+    setUser(null);
+  }, []);
   useEffect(() => {
-    setUnauthorizedHandler(() => { setUser(null); setAuthMessage('Your session expired. Please log in again.'); });
-    authApi.getMe().then(({ data }) => setUser(data.data.user)).catch(() => setUser(null)).finally(() => setLoading(false));
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setAuthMessage('Your session expired. Please log in again.');
+    });
+    authApi
+      .getMe()
+      .then(({ data }) => setUser(data.data.user))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (values) => {
@@ -23,11 +32,18 @@ export function AuthProvider({ children }) {
   }, []);
   const register = useCallback(async (values) => authApi.register(values), []);
   const logout = useCallback(async () => {
-    try { await authApi.logout(); } finally { setUser(null); }
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const clearAuthMessage = useCallback(() => setAuthMessage(''), []);
-  const value = useMemo(() => ({ user, loading, login, register, logout, authMessage, clearAuthMessage }), [user, loading, login, register, logout, authMessage, clearAuthMessage]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, authMessage, clearAuthMessage }),
+    [user, loading, login, register, logout, authMessage, clearAuthMessage],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

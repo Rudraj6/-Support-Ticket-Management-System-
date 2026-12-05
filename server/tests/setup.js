@@ -7,7 +7,8 @@ beforeAll(async () => {
   await mongoose.connect(mongo.getUri());
 }, 120000);
 afterEach(async () => {
-  for (const collection of Object.values(mongoose.connection.collections)) await collection.deleteMany({});
+  for (const collection of Object.values(mongoose.connection.collections))
+    await collection.deleteMany({});
 });
 afterAll(async () => {
   await mongoose.disconnect();

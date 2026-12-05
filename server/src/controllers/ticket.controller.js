@@ -7,12 +7,19 @@ function listQuery(query) {
   const filter = {};
   if (query.status) filter.status = query.status;
   if (query.priority) filter.priority = query.priority;
-  if (query.search && query.search.trim()) filter.title = { $regex: escapeRegex(query.search.trim()), $options: 'i' };
+  if (query.search && query.search.trim())
+    filter.title = { $regex: escapeRegex(query.search.trim()), $options: 'i' };
   return filter;
 }
 
 const createTicket = asyncHandler(async (req, res) => {
-  const ticket = await Ticket.create({ title: req.body.title, description: req.body.description, priority: req.body.priority || 'Medium', status: 'Open', createdBy: req.user._id });
+  const ticket = await Ticket.create({
+    title: req.body.title,
+    description: req.body.description,
+    priority: req.body.priority || 'Medium',
+    status: 'Open',
+    createdBy: req.user._id,
+  });
   res.status(201).json({ success: true, data: { ticket } });
 });
 
@@ -23,7 +30,10 @@ const getMyTickets = asyncHandler(async (req, res) => {
     Ticket.find(filter).sort(sort).skip(skip).limit(limit),
     Ticket.countDocuments(filter),
   ]);
-  res.json({ success: true, data: { tickets, pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
+  res.json({
+    success: true,
+    data: { tickets, pagination: { page, limit, total, pages: Math.ceil(total / limit) } },
+  });
 });
 
 const getTicket = asyncHandler(async (req, res) => {
@@ -35,8 +45,10 @@ const getTicket = asyncHandler(async (req, res) => {
 const updateTicket = asyncHandler(async (req, res) => {
   const ticket = await Ticket.findOne({ _id: req.params.id, createdBy: req.user._id });
   if (!ticket) throw new ApiError(404, 'Ticket not found.');
-  if (ticket.status !== 'Open') throw new ApiError(403, 'Only tickets with Open status can be edited.');
-  for (const field of ['title', 'description', 'priority']) if (req.body[field] !== undefined) ticket[field] = req.body[field];
+  if (ticket.status !== 'Open')
+    throw new ApiError(403, 'Only tickets with Open status can be edited.');
+  for (const field of ['title', 'description', 'priority'])
+    if (req.body[field] !== undefined) ticket[field] = req.body[field];
   await ticket.save();
   res.json({ success: true, data: { ticket } });
 });
@@ -44,7 +56,8 @@ const updateTicket = asyncHandler(async (req, res) => {
 const deleteTicket = asyncHandler(async (req, res) => {
   const ticket = await Ticket.findOne({ _id: req.params.id, createdBy: req.user._id });
   if (!ticket) throw new ApiError(404, 'Ticket not found.');
-  if (ticket.status !== 'Open') throw new ApiError(403, 'Only tickets with Open status can be deleted.');
+  if (ticket.status !== 'Open')
+    throw new ApiError(403, 'Only tickets with Open status can be deleted.');
   await ticket.deleteOne();
   res.json({ success: true, data: { message: 'Ticket deleted.' } });
 });

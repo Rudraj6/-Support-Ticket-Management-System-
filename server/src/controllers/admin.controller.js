@@ -11,7 +11,10 @@ const getTickets = asyncHandler(async (req, res) => {
     Ticket.find(filter).populate('createdBy', 'name email').sort(sort).skip(skip).limit(limit),
     Ticket.countDocuments(filter),
   ]);
-  res.json({ success: true, data: { tickets, pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
+  res.json({
+    success: true,
+    data: { tickets, pagination: { page, limit, total, pages: Math.ceil(total / limit) } },
+  });
 });
 
 const getTicket = asyncHandler(async (req, res) => {
@@ -32,7 +35,10 @@ const updateStatus = asyncHandler(async (req, res) => {
 const getStats = asyncHandler(async (req, res) => {
   const rows = await Ticket.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
   const stats = { Open: 0, 'In Progress': 0, Resolved: 0, total: 0 };
-  for (const row of rows) { stats[row._id] = row.count; stats.total += row.count; }
+  for (const row of rows) {
+    stats[row._id] = row.count;
+    stats.total += row.count;
+  }
   res.json({ success: true, data: { stats } });
 });
 
