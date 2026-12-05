@@ -18,9 +18,9 @@ const update = [
   body().custom((value) => !Object.keys(value).some((key) => !['title', 'description', 'priority'].includes(key))).withMessage('Only title, description and priority can be updated.'),
 ];
 const list = [
-  query('status').optional().isIn(['Open', 'In Progress', 'Resolved']).withMessage('Invalid status filter.'),
-  query('priority').optional().isIn(['Low', 'Medium', 'High']).withMessage('Invalid priority filter.'),
-  query('search').optional().isLength({ max: 100 }).withMessage('Search must be 100 characters or fewer.'),
+  query('status').optional({ values: 'falsy' }).isIn(['Open', 'In Progress', 'Resolved']).withMessage('Invalid status filter.'),
+  query('priority').optional({ values: 'falsy' }).isIn(['Low', 'Medium', 'High']).withMessage('Invalid priority filter.'),
+  query('search').optional({ values: 'falsy' }).isLength({ max: 100 }).withMessage('Search must be 100 characters or fewer.'),
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive number.'),
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50.'),
   query('sort').optional().isIn(['createdAt', 'updatedAt', 'title', 'priority', 'status']).withMessage('Invalid sort field.'),

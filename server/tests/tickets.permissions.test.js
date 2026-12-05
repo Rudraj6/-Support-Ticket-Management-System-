@@ -59,6 +59,22 @@ describe('ticket permissions', () => {
     expect(invalid.status).toBe(400);
   });
 
+  test('admin unfiltered list accepts empty filter parameters and includes user tickets', async () => {
+    const owner = await createUser({ name: 'Ticket Owner', email: 'ticket-owner@example.com' });
+    await createUser({ name: 'Support Admin', email: 'admin@example.com', role: 'admin' });
+    await Ticket.create({ title: 'Dashboard visibility issue', description: 'This ticket should appear in the admin queue.', createdBy: owner._id });
+    const adminCookie = await login('admin@example.com');
+
+    const list = await request(app).get('/api/admin/tickets?status=&priority=&search=&page=1&limit=8&sort=createdAt&order=desc').set('Cookie', adminCookie);
+    expect(list.status).toBe(200);
+    expect(list.body.data.tickets).toHaveLength(1);
+    expect(list.body.data.tickets[0].title).toBe('Dashboard visibility issue');
+    expect(list.body.data.tickets[0].createdBy.email).toBe('ticket-owner@example.com');
+
+    const stats = await request(app).get('/api/admin/stats').set('Cookie', adminCookie);
+    expect(stats.body.data.stats).toEqual({ Open: 1, 'In Progress': 0, Resolved: 0, total: 1 });
+  });
+
   test('malformed ids return 400 and missing records return 404', async () => {
     await createUser({ email: 'owner@example.com' });
     const cookie = await login('owner@example.com');
