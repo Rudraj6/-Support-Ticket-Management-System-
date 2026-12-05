@@ -1,0 +1,159 @@
+# Support Desk
+
+A full stack support ticket application built for the Full Stack Developer assignment. Customers create and manage their own support requests; administrators review every request and update its status. The code favors short, conventional files so an entry level developer can follow the request from the browser to MongoDB.
+
+## Features
+
+- Register and sign in with secure, HTTP only session cookies.
+- Create, list, filter, edit, and delete your own tickets. Editing and deleting are available only while a ticket is Open.
+- Admin overview with status counts, text search, filters, sorting, pagination, creator details, and status updates.
+- Server-side validation, clear field errors, ownership checks, role checks, rate limits for login and registration, and escaped search patterns.
+- Responsive layouts, loading states, empty states, confirmation dialogs, and accessible toast messages.
+- MongoDB-backed data throughout. The client does not include mock ticket data.
+
+## Technology choices
+
+- **Express and Node.js:** a small, conventional JSON API with middleware for shared concerns.
+- **MongoDB and Mongoose:** clear document models for users and tickets, schema validation, indexes, and population of ticket creators.
+- **React 18, Vite and React Router:** fast local development and explicit page routes.
+- **Axios:** one credential-aware API client, with shared handling for expired sessions.
+- **Plain CSS:** one small design system and responsive rules without adding a utility framework.
+- **Jest, Supertest and mongodb-memory-server:** request-level tests against a temporary MongoDB instance.
+
+## Architecture
+
+```text
+Browser (React pages)
+    │ Axios JSON requests + httpOnly cookie
+    ▼
+Express routes → validation → authentication / role checks → controllers
+    │                                                     │
+    └── centralized errors                                ▼
+                                                Mongoose models → MongoDB
+```
+
+### Folder tour
+
+- `server/src/config`: environment checks and the MongoDB connection.
+- `server/src/models`: the user and ticket schemas and their indexes.
+- `server/src/routes` and `validators`: API paths and input rules.
+- `server/src/middleware`: cookie authentication, authorization, validation, and error responses.
+- `server/src/controllers`: the business rules for users, tickets, and the admin dashboard.
+- `server/src/seed`: repeatable demo account and ticket creation.
+- `server/tests`: focused API tests with a fresh in-memory database.
+- `client/src/api`: the Axios instance and resource-specific requests.
+- `client/src/context`: restored login state and app-wide notifications.
+- `client/src/components`: forms, navigation, status indicators, dialogs, and reusable page pieces.
+- `client/src/pages`: the user, administrator, and authentication screens.
+- `docs/screenshots`: assignment screenshot directory (capture the running app here before submission).
+
+## Data model
+
+**User** stores a trimmed name, lowercase unique email, bcrypt-hashed password (never selected by default), and a `user` or `admin` role. Public API responses explicitly return only the user's ID, name, email, and role. Public registration always creates a `user`; seed configuration is the supported way to create an administrator.
+
+**Ticket** stores a title, description, priority (`Low`, `Medium`, `High`), status (`Open`, `In Progress`, `Resolved`), and a required `createdBy` reference. Mongoose maintains `createdAt` and `updatedAt`. Indexes support owner lookup, status/priority filtering, and text lookup. Ticket searches use an escaped case-insensitive regular expression so user input cannot inject a regex expression.
+
+## API
+
+All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ success: false, message, errors? }`. Validation errors contain `{ field, message }` entries.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/auth/register` | Public, rate limited | Create a user account |
+| POST | `/auth/login` | Public, rate limited | Sign in and set the session cookie |
+| POST | `/auth/logout` | Public | Clear the session cookie |
+| GET | `/auth/me` | Signed in | Restore the current user |
+| GET, POST | `/tickets` | Signed in | List your tickets; create an Open ticket |
+| GET, PATCH, DELETE | `/tickets/:id` | Ticket owner | Read; edit or delete an Open ticket |
+| GET | `/admin/tickets` | Admin | Search, filter, sort, and paginate all tickets |
+| GET | `/admin/tickets/:id` | Admin | Read any ticket |
+| PATCH | `/admin/tickets/:id/status` | Admin | Change a ticket's status |
+| GET | `/admin/stats` | Admin | Get counts by status and total |
+| GET | `/health` | Public | Check API availability |
+
+Ticket list query options: `status`, `priority`, `search`, `page`, `limit` (maximum 50), `sort` (`createdAt`, `updatedAt`, `title`, `priority`, or `status`), and `order` (`asc` or `desc`).
+
+## Local setup
+
+### Prerequisites
+
+- Node.js 20 or newer and npm.
+- MongoDB locally, or a MongoDB Atlas connection string.
+
+### Install and configure
+
+```bash
+git clone https://github.com/Rudraj6/-Support-Ticket-Management-System-.git
+cd -Support-Ticket-Management-System-
+npm install
+```
+
+Copy `server/.env.example` to `server/.env` and set `MONGO_URI`, a random `JWT_SECRET` of at least 32 characters, `ADMIN_EMAIL`, and a private `ADMIN_PASSWORD` of at least 12 characters. `CLIENT_URL` defaults to the local Vite URL. Copy `client/.env.example` to `client/.env` only if you need to change the API path.
+
+```bash
+npm run seed
+npm run dev
+```
+
+Open the Vite URL printed by the client (normally `http://localhost:5173`). The API runs on `http://localhost:5000`.
+
+### Other commands
+
+```bash
+npm test          # API tests using a temporary MongoDB instance
+npm run build     # production client build
+npm start         # serve API and built client (NODE_ENV=production)
+npm run seed      # add missing demo accounts and tickets without duplicating them
+```
+
+The seed operation preserves existing passwords and tickets. It ensures the configured administrator has the `admin` role and inserts only demo tickets that are missing. Demo passwords are used only when a demo account is first created.
+
+## Demo accounts
+
+Set the seeded admin email and password in `server/.env`. Those values are the admin demo credentials; they are deliberately not committed to the repository. The seed creates these demo users with the initial password `UserDemoPass123!`:
+
+| Role | Email | Initial password |
+|---|---|---|
+| User | `alex@example.com` | `UserDemoPass123!` |
+| User | `sam@example.com` | `UserDemoPass123!` |
+
+Change demo credentials before exposing a deployment to anyone else.
+
+## Deployment
+
+`render.yaml` describes a Render web service. Create a MongoDB Atlas database and configure `MONGO_URI`, `CLIENT_URL` (the deployed site's origin), `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the Render dashboard. Render generates `JWT_SECRET`; keep it private. The build installs workspace dependencies and builds Vite assets, then Express serves `client/dist` and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting the environment variables.
+
+**Live URL:** _Add the deployed URL here after deployment._
+
+## Screenshots
+
+Save screenshots of the desktop user dashboard, mobile ticket list, and administrator dashboard under `docs/screenshots/` before final submission. No screenshots are included yet because the project has not been deployed or run against a configured MongoDB database.
+
+## Known limitations
+
+- Ticket descriptions are plain text; attachment uploads, comments, and email alerts are outside this assignment's scope.
+- The deployment URL and screenshots need to be filled in after deployment.
+- The client sends cookies with same-site lax policy and exact-origin CORS; set both deployed services to compatible origins and serve over HTTPS in production.
+
+## AI assistance disclosure
+
+AI tools were used for scaffolding, boilerplate, and tests. The candidate should review and understand the code before presenting it, and should be ready to explain the request flow, validation and authorization rules, database models, and tests.
+
+## Suggested Git history
+
+The workspace repository was empty when implementation began. This is the requested sequence of small, meaningful conventional commit messages; create these commits as the corresponding groups are staged:
+
+1. `chore: init monorepo, gitignore, env examples`
+2. `feat(server): express app, db connection, error handling`
+3. `feat(server): user model and auth (register/login/logout/me)`
+4. `feat(server): ticket model and user ticket CRUD with ownership checks`
+5. `feat(server): admin endpoints (list/filter/search/status/stats)`
+6. `feat(server): seed script`
+7. `test(server): auth and permission tests`
+8. `feat(client): scaffold, routing, auth context, api layer`
+9. `feat(client): auth pages`
+10. `feat(client): user dashboard, create/edit/detail`
+11. `feat(client): admin dashboard`
+12. `style/fix: responsive polish, empty/loading states`
+13. `chore: deployment config`
+14. `docs: README and screenshots`
