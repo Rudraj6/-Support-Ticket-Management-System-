@@ -22,6 +22,24 @@ const examples = [
   ['Wrong timezone in dates', 'Ticket timestamps appear three hours ahead of my local time.', 'Low', 'Resolved'],
 ];
 
+async function ensureAccount(account) {
+  // Only the seed script reads the password hash because it must keep the configured admin password current.
+  const query = User.findOne({ email: account.email });
+  if (account.role === 'admin') query.select('+password');
+  const user = await query;
+  if (!user) return User.create(account);
+
+  let changed = false;
+  if (user.role !== account.role) { user.role = account.role; changed = true; }
+  if (user.name !== account.name) { user.name = account.name; changed = true; }
+  if (account.role === 'admin' && !(await user.comparePassword(account.password))) {
+    user.password = account.password;
+    changed = true;
+  }
+  if (changed) await user.save();
+  return user;
+}
+
 async function seed() {
   const config = loadEnv();
   if (!config.adminEmail || !config.adminPassword) throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required to seed.');
@@ -35,17 +53,7 @@ async function seed() {
   ];
   const users = {};
   for (const account of accounts) {
-    const user = await User.findOne({ email: account.email });
-    if (user) {
-      if (user.role !== account.role || user.name !== account.name) {
-        user.role = account.role;
-        user.name = account.name;
-        await user.save();
-      }
-      users[account.email] = user;
-    } else {
-      users[account.email] = await User.create(account);
-    }
+    users[account.email] = await ensureAccount(account);
   }
 
   for (const [index, [title, description, priority, status]] of examples.entries()) {
@@ -57,4 +65,8 @@ async function seed() {
   console.log(`Seed complete. Admin: ${accounts[0].email}; demo users: alex@example.com and sam@example.com.`);
 }
 
-seed().catch((error) => { console.error('Seed failed:', error.message); process.exitCode = 1; }).finally(async () => { await mongoose.connection.close(); });
+if (require.main === module) {
+  seed().catch((error) => { console.error('Seed failed:', error.message); process.exitCode = 1; }).finally(async () => { await mongoose.connection.close(); });
+}
+
+module.exports = { ensureAccount };

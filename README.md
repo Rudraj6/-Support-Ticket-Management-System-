@@ -106,7 +106,7 @@ npm start         # serve API and built client (NODE_ENV=production)
 npm run seed      # add missing demo accounts and tickets without duplicating them
 ```
 
-The seed operation preserves existing passwords and tickets. It ensures the configured administrator has the `admin` role and inserts only demo tickets that are missing. Demo passwords are used only when a demo account is first created.
+The seed operation synchronizes the configured administrator's name, role, and password to `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and inserts only missing demo accounts and tickets. Re-run it after changing the admin password in `server/.env`; existing demo user passwords and tickets are preserved.
 
 ## Demo accounts
 

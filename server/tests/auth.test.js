@@ -39,5 +39,7 @@ describe('authentication', () => {
   test('rejects unauthenticated requests', async () => {
     const response = await request(app).get('/api/tickets');
     expect(response.status).toBe(401);
+    const me = await request(app).get('/api/auth/me');
+    expect(me.status).toBe(401);
   });
 });
