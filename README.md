@@ -142,14 +142,19 @@ The live page and health endpoint were checked after deployment. The health endp
 
 Keep Atlas and admin credentials only in Render Environment settings or your local ignored `.env` file. Do not commit them or include them in screenshots.
 
-## Screenshots
+## Screenshots and recording
 
-Save screenshots of the desktop user dashboard, mobile ticket list, and administrator dashboard under `docs/screenshots/` before final submission. The app is deployed, but these authenticated workflow screenshots still need to be captured using the seeded demo accounts.
+These screenshots show the login page, a user's ticket dashboard, and the administrator dashboard:
+
+| Login                                                       | User dashboard                                                | Admin dashboard                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| ![Support Desk login page](docs/screenshots/login-page.png) | ![User ticket dashboard](docs/screenshots/user-dashboard.png) | ![Admin ticket dashboard](docs/screenshots/admin-dashboard.png) |
+
+[Watch the screen recording](docs/screenshots/support-ticket-demo.mp4).
 
 ## Known limitations
 
 - Ticket descriptions are plain text; attachment uploads, comments, and email alerts are outside this assignment's scope.
-- Screenshots of the authenticated user and admin workflows still need to be added under `docs/screenshots/`.
 
 ## AI assistance disclosure
 
