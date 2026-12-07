@@ -2,7 +2,8 @@ services:
   - type: web
     name: support-ticket-management-system
     runtime: node
-    buildCommand: npm install && npm run build
+    # Vite is needed for the build, then remove development-only packages from the server.
+    buildCommand: npm install --include=dev && npm run build && npm prune --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
