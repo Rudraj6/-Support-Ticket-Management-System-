@@ -14,7 +14,7 @@ const createAuth = require('./middleware/auth');
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
 
-function createApp(config, options = {}) {
+function createApp(config) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -25,10 +25,7 @@ function createApp(config, options = {}) {
 
   const auth = createAuth(config.jwtSecret);
   app.get('/api/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
-  app.use(
-    '/api/auth',
-    createAuthRoutes(createAuthController(config, options.sendPasswordResetEmail), auth),
-  );
+  app.use('/api/auth', createAuthRoutes(createAuthController(config), auth));
   app.use('/api/tickets', createTicketRoutes(ticketController, auth));
   app.use('/api/admin', createAdminRoutes(adminController, auth));
 

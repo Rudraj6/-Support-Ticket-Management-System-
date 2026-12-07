@@ -54,10 +54,6 @@ Express routes → validation → authentication / role checks → controllers
 
 **Ticket** stores a title, description, priority (`Low`, `Medium`, `High`), status (`Open`, `In Progress`, `Resolved`), and a required `createdBy` reference. Mongoose maintains `createdAt` and `updatedAt`. Indexes support owner lookup, status/priority filtering, and text lookup. Ticket searches use an escaped case-insensitive regular expression so user input cannot inject a regex expression.
 
-## Password recovery
-
-The login page links to a standard email reset flow. The API creates a cryptographically random token, stores only its SHA-256 hash, and expires it after 15 minutes. The reset link can be used once. The API response does not reveal whether an email belongs to an account. In development without Resend settings, the link is printed in the server terminal. Production requires `RESEND_API_KEY` and `EMAIL_FROM`.
-
 ## API
 
 All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ success: false, message, errors? }`. Validation errors contain `{ field, message }` entries.
@@ -66,8 +62,6 @@ All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ 
 | ------------------ | --------------------------- | -------------------- | ---------------------------------------------- |
 | POST               | `/auth/register`            | Public, rate limited | Create a user account                          |
 | POST               | `/auth/login`               | Public, rate limited | Sign in and set the session cookie             |
-| POST               | `/auth/forgot-password`     | Public, rate limited | Request a password reset link                  |
-| POST               | `/auth/reset-password`      | Public, rate limited | Set a password using a valid one-time token    |
 | POST               | `/auth/logout`              | Public               | Clear the session cookie                       |
 | GET                | `/auth/me`                  | Signed in            | Restore the current user                       |
 | GET, POST          | `/tickets`                  | Signed in            | List your tickets; create an Open ticket       |
@@ -95,14 +89,14 @@ cd -Support-Ticket-Management-System-
 npm install
 ```
 
-Copy `server/.env.example` to `server/.env` and set `MONGO_URI`, a random `JWT_SECRET` of at least 32 characters, `ADMIN_EMAIL`, and a private `ADMIN_PASSWORD` of at least 12 characters. `CLIENT_URL` defaults to the local Vite URL. Copy `client/.env.example` to `client/.env` only if you need to change the API path. For production recovery, create a Resend account, generate an API key, verify a sending domain, then set `RESEND_API_KEY` and `EMAIL_FROM`. Never commit API keys.
+Copy `server/.env.example` to `server/.env` and set `MONGO_URI`, a random `JWT_SECRET` of at least 32 characters, `ADMIN_EMAIL`, and a private `ADMIN_PASSWORD` of at least 12 characters. `CLIENT_URL` defaults to the local Vite URL. Copy `client/.env.example` to `client/.env` only if you need to change the API path.
 
 ```bash
 npm run seed
 npm run dev
 ```
 
-Open the Vite URL printed by the client (normally `http://localhost:5173`). The API runs on `http://localhost:5000`. Without an email service configured, password recovery prints its one-time link to the development server terminal.
+Open the Vite URL printed by the client (normally `http://localhost:5173`). The API runs on `http://localhost:5000`.
 
 ### Other commands
 
@@ -130,7 +124,7 @@ Change demo credentials before exposing a deployment to anyone else.
 
 ## Deployment
 
-`render.yaml` describes one Render web service that serves both the React client and Express API. This keeps deployment simple. Create a MongoDB Atlas database and a Resend account. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Enter the requested private values such as `MONGO_URI`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the Blueprint setup. Render generates `JWT_SECRET`; `CLIENT_URL` follows the assigned Render URL automatically. For reset email, configure `RESEND_API_KEY` and `EMAIL_FROM`; Resend requires a verified sender domain to deliver to arbitrary recipients. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
+`render.yaml` describes one Render web service that serves both the React client and Express API. Render is the simpler fit here because the app can deploy as the existing Node server without adapting Express to a serverless API or splitting the client and API across separate services. Create a MongoDB Atlas database. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Enter the requested private values such as `MONGO_URI`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the Blueprint setup. Render generates `JWT_SECRET`; `CLIENT_URL` follows the assigned Render URL automatically. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
 
 **Live URL:** _Add the deployed URL here after deployment._
 
@@ -138,12 +132,11 @@ Change demo credentials before exposing a deployment to anyone else.
 
 1. Push the repository to GitHub and confirm the latest changes are on the default branch.
 2. Create a MongoDB Atlas database user with a strong password. Allow network access from Render. Copy the application connection string and URL-encode reserved characters in the database password.
-3. Create a Resend account, generate an API key, and verify a sending domain if you need to email arbitrary users. Set `EMAIL_FROM` to an address on that domain.
-4. In Render choose **New → Blueprint**, connect this repository, select the root `render.yaml`, review the service, and deploy it.
-5. During Blueprint creation, provide the prompted secrets: `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, and `EMAIL_FROM`. Render generates `JWT_SECRET`; the Blueprint copies the assigned Render URL into `CLIENT_URL` automatically. After service creation, confirm the variables under **Environment** and redeploy if you changed any values.
-6. Run `npm run seed` once with the production database settings from a Render shell (if available) or a local shell configured with the production `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Visit `/api/health`, then verify registration, ticket creation, admin status updates, and reset email delivery.
+3. In Render choose **New → Blueprint**, connect this repository, select the root `render.yaml`, review the service, and deploy it.
+4. During Blueprint creation, provide `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when prompted. Render generates `JWT_SECRET`; the Blueprint copies the assigned service URL into `CLIENT_URL`. Confirm settings under **Environment** after creation.
+5. Run `npm run seed` once with the production database settings from a Render shell (if available) or a local shell configured with the production `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Visit `/api/health`, then verify registration, ticket creation, and admin status updates.
 
-The app needs your private Atlas, admin, and Resend values before it can become a working public deployment. Enter them only in Render Environment settings; do not commit them or put them in screenshots or chat.
+The app needs your private Atlas and admin values before it can become a working public deployment. Enter them only in Render Environment settings; do not commit them or put them in screenshots or chat.
 
 ## Screenshots
 
@@ -153,7 +146,6 @@ Save screenshots of the desktop user dashboard, mobile ticket list, and administ
 
 - Ticket descriptions are plain text; attachment uploads, comments, and email alerts are outside this assignment's scope.
 - The deployment URL and screenshots need to be filled in after deployment.
-- Production password reset requires a Resend account and verified sender domain for delivery to arbitrary recipients.
 
 ## AI assistance disclosure
 

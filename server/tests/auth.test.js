@@ -1,38 +1,7 @@
 const request = require('supertest');
-const { app, createUser, login, resetLinks } = require('./helpers');
+const { app, createUser, login } = require('./helpers');
 
 describe('authentication', () => {
-  test('password reset uses a one-time token and updates the password', async () => {
-    const user = await createUser({ email: 'reset@example.com' });
-    const response = await request(app)
-      .post('/api/auth/forgot-password')
-      .send({ email: user.email });
-    expect(response.status).toBe(200);
-    const token = new URL(resetLinks.get(user.email)).pathname.split('/').pop();
-
-    const reset = await request(app)
-      .post('/api/auth/reset-password')
-      .send({ token, password: 'BrandNewPassword123!' });
-    expect(reset.status).toBe(200);
-    const loginResponse = await request(app).post('/api/auth/login').send({
-      email: user.email,
-      password: 'BrandNewPassword123!',
-    });
-    expect(loginResponse.status).toBe(200);
-    const secondUse = await request(app).post('/api/auth/reset-password').send({
-      token,
-      password: 'AnotherPassword123!',
-    });
-    expect(secondUse.status).toBe(400);
-  });
-
-  test('forgot password gives the same response for unknown email addresses', async () => {
-    const response = await request(app)
-      .post('/api/auth/forgot-password')
-      .send({ email: 'missing@example.com' });
-    expect(response.status).toBe(200);
-    expect(response.body.data.message).toMatch(/if an account exists/i);
-  });
   test('registration always creates a user even if the body requests admin', async () => {
     const response = await request(app).post('/api/auth/register').send({
       name: 'Riley Sample',

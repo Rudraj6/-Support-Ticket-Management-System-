@@ -47,25 +47,15 @@ The security boundary is the API route and controller. Hiding a page or dropdown
 
 Registration explicitly sets `role: 'user'`. The administrator is created by the seed script from private environment settings, not through the public registration form.
 
-## 6. Explain password recovery
-
-1. The login page links to `client/src/pages/ForgotPassword.jsx`; it opens the reset form after the user submits an email.
-2. The API validates the email and creates a random 32-byte token. The database stores only the SHA-256 hash and 15-minute expiry.
-3. `server/src/utils/passwordResetEmail.js` sends the link via Resend in production; local development prints the link in the server terminal for testing.
-4. The user submits the token and a new password. The API hashes the token, finds a matching unexpired record, updates the bcrypt password, and clears the reset fields, making the link single-use.
-5. The endpoint gives the same response for existing and unknown email addresses so attackers cannot discover registered accounts.
-
-A secure email link is the best fit for this small public app. Email/SMS one-time codes add delivery and expiry handling. Administrator-assisted reset is an emergency process, not self-service. Security questions are not recommended because answers are often guessable. A signed-in password change form helps current users but does not replace recovery.
-
-## 7. Explain validation and errors
+## 6. Explain validation and errors
 
 The route selects a validator from `server/src/validators/`; `server/src/middleware/validate.js` turns invalid values into field-level errors. Controller errors flow through `server/src/utils/asyncHandler.js` to `server/src/middleware/errorHandler.js`, so routes do not repeat error-response code. The client reads those responses in `client/src/api/client.js` and displays them in a form or toast.
 
-## 8. Make a small interview change
+## 7. Make a small interview change
 
 Good small changes include adding a status filter option, changing the page size, or adding one allowed ticket priority. Trace the change through the UI option, the server validator, and a focused test. Keep the server validation in sync with the UI; browser validation alone is not enough.
 
-## 9. Commands to demonstrate
+## 8. Commands to demonstrate
 
 ```bash
 npm run dev
