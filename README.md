@@ -130,7 +130,7 @@ Change demo credentials before exposing a deployment to anyone else.
 
 ## Deployment
 
-`render.yaml` describes one Render web service that serves both the React client and Express API. This keeps deployment simple. Create a MongoDB Atlas database and a Resend account. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Set `MONGO_URI`, `CLIENT_URL` (the assigned Render origin), `ADMIN_EMAIL`, and a strong private `ADMIN_PASSWORD`. Render generates `JWT_SECRET`. For reset email, configure `RESEND_API_KEY` and `EMAIL_FROM`; Resend requires a verified sender domain to deliver to arbitrary recipients. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
+`render.yaml` describes one Render web service that serves both the React client and Express API. This keeps deployment simple. Create a MongoDB Atlas database and a Resend account. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Enter the requested private values such as `MONGO_URI`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the Blueprint setup. Render generates `JWT_SECRET`; `CLIENT_URL` follows the assigned Render URL automatically. For reset email, configure `RESEND_API_KEY` and `EMAIL_FROM`; Resend requires a verified sender domain to deliver to arbitrary recipients. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
 
 **Live URL:** _Add the deployed URL here after deployment._
 
@@ -140,8 +140,8 @@ Change demo credentials before exposing a deployment to anyone else.
 2. Create a MongoDB Atlas database user with a strong password. Allow network access from Render. Copy the application connection string and URL-encode reserved characters in the database password.
 3. Create a Resend account, generate an API key, and verify a sending domain if you need to email arbitrary users. Set `EMAIL_FROM` to an address on that domain.
 4. In Render choose **New → Blueprint**, connect this repository, select the root `render.yaml`, review the service, and deploy it.
-5. In the service **Environment** settings, set `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `RESEND_API_KEY`. Render creates `JWT_SECRET`. Set `CLIENT_URL` to the exact `https://<service>.onrender.com` origin once Render assigns the URL. Set `EMAIL_FROM` to the verified sender, save, and let Render redeploy.
-6. Run `npm run seed` once from a Render shell or job using the production environment. Visit `/api/health`, then verify registration, ticket creation, admin status updates, and reset email delivery.
+5. During Blueprint creation, provide the prompted secrets: `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, and `EMAIL_FROM`. Render generates `JWT_SECRET`; the Blueprint copies the assigned Render URL into `CLIENT_URL` automatically. After service creation, confirm the variables under **Environment** and redeploy if you changed any values.
+6. Run `npm run seed` once with the production database settings from a Render shell (if available) or a local shell configured with the production `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Visit `/api/health`, then verify registration, ticket creation, admin status updates, and reset email delivery.
 
 The app needs your private Atlas, admin, and Resend values before it can become a working public deployment. Enter them only in Render Environment settings; do not commit them or put them in screenshots or chat.
 
