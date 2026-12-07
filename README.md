@@ -70,7 +70,7 @@ All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ 
 | GET                | `/admin/tickets/:id`        | Admin                | Read any ticket                                |
 | PATCH              | `/admin/tickets/:id/status` | Admin                | Change a ticket's status                       |
 | GET                | `/admin/stats`              | Admin                | Get counts by status and total                 |
-| GET                | `/api/health`               | Public               | Check API availability                         |
+| GET                | `/health`                   | Public               | Check API availability                         |
 
 Ticket list query options: `status`, `priority`, `search`, `page`, `limit` (maximum 50), `sort` (`createdAt`, `updatedAt`, `title`, `priority`, or `status`), and `order` (`asc` or `desc`).
 
@@ -126,26 +126,30 @@ Change demo credentials before exposing a deployment to anyone else.
 
 `render.yaml` describes one Render web service that serves both the React client and Express API. Render is the simpler fit here because the app can deploy as the existing Node server without adapting Express to a serverless API or splitting the client and API across separate services. The build explicitly installs development dependencies because Vite is a build tool, then removes development-only packages before starting the production server. Create a MongoDB Atlas database. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Enter the requested private values such as `MONGO_URI`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the Blueprint setup. Render generates `JWT_SECRET`; `CLIENT_URL` follows the assigned Render URL automatically. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
 
-**Live URL:** _Add the deployed URL here after deployment._
+**Live application:** [https://support-ticket-management-system-kb60.onrender.com](https://support-ticket-management-system-kb60.onrender.com)
 
-### Render deployment steps
+**Health check:** [https://support-ticket-management-system-kb60.onrender.com/api/health](https://support-ticket-management-system-kb60.onrender.com/api/health)
+
+The live page and health endpoint were checked after deployment. The health endpoint returned `{ "success": true, "data": { "status": "ok" } }`. To publish a later change, push it to `main` and confirm the new commit appears in the Render service's Deploys page. If automatic deployment is disabled, choose **Manual Deploy → Deploy latest commit**.
+
+### Initial Render setup (the current service is already deployed)
 
 1. Push the repository to GitHub and confirm the latest changes are on the default branch.
 2. Create a MongoDB Atlas database user with a strong password. Allow network access from Render. Copy the application connection string and URL-encode reserved characters in the database password.
 3. In Render choose **New → Blueprint**, connect this repository, select the root `render.yaml`, review the service, and deploy it.
 4. During Blueprint creation, provide `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when prompted. Render generates `JWT_SECRET`; the Blueprint copies the assigned service URL into `CLIENT_URL`. Confirm settings under **Environment** after creation.
-5. Run `npm run seed` once with the production database settings from a Render shell (if available) or a local shell configured with the production `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Visit `/api/health`, then verify registration, ticket creation, and admin status updates.
+5. If the production database is new or has not been seeded, run `npm run seed` with the production database settings from a Render shell (if available) or a local shell configured with the production `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Visit `/api/health`, then verify registration, ticket creation, and admin status updates.
 
-The app needs your private Atlas and admin values before it can become a working public deployment. Enter them only in Render Environment settings; do not commit them or put them in screenshots or chat.
+Keep Atlas and admin credentials only in Render Environment settings or your local ignored `.env` file. Do not commit them or include them in screenshots.
 
 ## Screenshots
 
-Save screenshots of the desktop user dashboard, mobile ticket list, and administrator dashboard under `docs/screenshots/` before final submission. No screenshots are included yet because the project has not been deployed or run against a configured MongoDB database.
+Save screenshots of the desktop user dashboard, mobile ticket list, and administrator dashboard under `docs/screenshots/` before final submission. The app is deployed, but these authenticated workflow screenshots still need to be captured using the seeded demo accounts.
 
 ## Known limitations
 
 - Ticket descriptions are plain text; attachment uploads, comments, and email alerts are outside this assignment's scope.
-- The deployment URL and screenshots need to be filled in after deployment.
+- Screenshots of the authenticated user and admin workflows still need to be added under `docs/screenshots/`.
 
 ## AI assistance disclosure
 
