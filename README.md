@@ -54,6 +54,10 @@ Express routes → validation → authentication / role checks → controllers
 
 **Ticket** stores a title, description, priority (`Low`, `Medium`, `High`), status (`Open`, `In Progress`, `Resolved`), and a required `createdBy` reference. Mongoose maintains `createdAt` and `updatedAt`. Indexes support owner lookup, status/priority filtering, and text lookup. Ticket searches use an escaped case-insensitive regular expression so user input cannot inject a regex expression.
 
+## Password recovery
+
+The login page links to a standard email reset flow. The API creates a cryptographically random token, stores only its SHA-256 hash, and expires it after 15 minutes. The reset link can be used once. The API response does not reveal whether an email belongs to an account. In development without Resend settings, the link is printed in the server terminal. Production requires `RESEND_API_KEY` and `EMAIL_FROM`.
+
 ## API
 
 All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ success: false, message, errors? }`. Validation errors contain `{ field, message }` entries.
@@ -62,6 +66,8 @@ All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ 
 | ------------------ | --------------------------- | -------------------- | ---------------------------------------------- |
 | POST               | `/auth/register`            | Public, rate limited | Create a user account                          |
 | POST               | `/auth/login`               | Public, rate limited | Sign in and set the session cookie             |
+| POST               | `/auth/forgot-password`     | Public, rate limited | Request a password reset link                  |
+| POST               | `/auth/reset-password`      | Public, rate limited | Set a password using a valid one-time token    |
 | POST               | `/auth/logout`              | Public               | Clear the session cookie                       |
 | GET                | `/auth/me`                  | Signed in            | Restore the current user                       |
 | GET, POST          | `/tickets`                  | Signed in            | List your tickets; create an Open ticket       |
@@ -70,7 +76,7 @@ All endpoints are prefixed with `/api`. Responses use `{ success, data }` or `{ 
 | GET                | `/admin/tickets/:id`        | Admin                | Read any ticket                                |
 | PATCH              | `/admin/tickets/:id/status` | Admin                | Change a ticket's status                       |
 | GET                | `/admin/stats`              | Admin                | Get counts by status and total                 |
-| GET                | `/health`                   | Public               | Check API availability                         |
+| GET                | `/api/health`               | Public               | Check API availability                         |
 
 Ticket list query options: `status`, `priority`, `search`, `page`, `limit` (maximum 50), `sort` (`createdAt`, `updatedAt`, `title`, `priority`, or `status`), and `order` (`asc` or `desc`).
 
@@ -89,14 +95,14 @@ cd -Support-Ticket-Management-System-
 npm install
 ```
 
-Copy `server/.env.example` to `server/.env` and set `MONGO_URI`, a random `JWT_SECRET` of at least 32 characters, `ADMIN_EMAIL`, and a private `ADMIN_PASSWORD` of at least 12 characters. `CLIENT_URL` defaults to the local Vite URL. Copy `client/.env.example` to `client/.env` only if you need to change the API path.
+Copy `server/.env.example` to `server/.env` and set `MONGO_URI`, a random `JWT_SECRET` of at least 32 characters, `ADMIN_EMAIL`, and a private `ADMIN_PASSWORD` of at least 12 characters. `CLIENT_URL` defaults to the local Vite URL. Copy `client/.env.example` to `client/.env` only if you need to change the API path. For production recovery, create a Resend account, generate an API key, verify a sending domain, then set `RESEND_API_KEY` and `EMAIL_FROM`. Never commit API keys.
 
 ```bash
 npm run seed
 npm run dev
 ```
 
-Open the Vite URL printed by the client (normally `http://localhost:5173`). The API runs on `http://localhost:5000`.
+Open the Vite URL printed by the client (normally `http://localhost:5173`). The API runs on `http://localhost:5000`. Without an email service configured, password recovery prints its one-time link to the development server terminal.
 
 ### Other commands
 
@@ -124,9 +130,20 @@ Change demo credentials before exposing a deployment to anyone else.
 
 ## Deployment
 
-`render.yaml` describes a Render web service. Create a MongoDB Atlas database and configure `MONGO_URI`, `CLIENT_URL` (the deployed site's origin), `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the Render dashboard. Render generates `JWT_SECRET`; keep it private. The build installs workspace dependencies and builds Vite assets, then Express serves `client/dist` and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting the environment variables.
+`render.yaml` describes one Render web service that serves both the React client and Express API. This keeps deployment simple. Create a MongoDB Atlas database and a Resend account. In Render, create a Blueprint from this GitHub repository and review `render.yaml`. Set `MONGO_URI`, `CLIENT_URL` (the assigned Render origin), `ADMIN_EMAIL`, and a strong private `ADMIN_PASSWORD`. Render generates `JWT_SECRET`. For reset email, configure `RESEND_API_KEY` and `EMAIL_FROM`; Resend requires a verified sender domain to deliver to arbitrary recipients. Express serves the built client and falls back to `index.html` for client routes. Run `npm run seed` once against the production database after setting environment variables.
 
 **Live URL:** _Add the deployed URL here after deployment._
+
+### Render deployment steps
+
+1. Push the repository to GitHub and confirm the latest changes are on the default branch.
+2. Create a MongoDB Atlas database user with a strong password. Allow network access from Render. Copy the application connection string and URL-encode reserved characters in the database password.
+3. Create a Resend account, generate an API key, and verify a sending domain if you need to email arbitrary users. Set `EMAIL_FROM` to an address on that domain.
+4. In Render choose **New → Blueprint**, connect this repository, select the root `render.yaml`, review the service, and deploy it.
+5. In the service **Environment** settings, set `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `RESEND_API_KEY`. Render creates `JWT_SECRET`. Set `CLIENT_URL` to the exact `https://<service>.onrender.com` origin once Render assigns the URL. Set `EMAIL_FROM` to the verified sender, save, and let Render redeploy.
+6. Run `npm run seed` once from a Render shell or job using the production environment. Visit `/api/health`, then verify registration, ticket creation, admin status updates, and reset email delivery.
+
+The app needs your private Atlas, admin, and Resend values before it can become a working public deployment. Enter them only in Render Environment settings; do not commit them or put them in screenshots or chat.
 
 ## Screenshots
 
@@ -136,7 +153,7 @@ Save screenshots of the desktop user dashboard, mobile ticket list, and administ
 
 - Ticket descriptions are plain text; attachment uploads, comments, and email alerts are outside this assignment's scope.
 - The deployment URL and screenshots need to be filled in after deployment.
-- The client sends cookies with same-site lax policy and exact-origin CORS; set both deployed services to compatible origins and serve over HTTPS in production.
+- Production password reset requires a Resend account and verified sender domain for delivery to arbitrary recipients.
 
 ## AI assistance disclosure
 

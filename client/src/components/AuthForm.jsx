@@ -135,6 +135,11 @@ export default function AuthForm({ mode }) {
             {errors.password && <small className="field-error">{errors.password}</small>}
             {!isLogin && <small className="field-hint">Use at least 8 characters.</small>}
           </div>
+          {isLogin && (
+            <p className="forgot-password-link">
+              <Link to="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
           <button className="button button-primary auth-submit" disabled={busy}>
             {busy ? (
               'Please wait…'

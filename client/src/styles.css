@@ -694,6 +694,28 @@ h3 {
   font-size: 11px;
   line-height: 1.5;
 }
+.form-success {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #cce8dd;
+  border-radius: 7px;
+  background: #f1faf6;
+  color: #176b50;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.forgot-password-link {
+  margin: -5px 0 12px;
+  text-align: right;
+  font-size: 11px;
+}
+.forgot-password-link a {
+  color: var(--green);
+  font-weight: 700;
+}
+.forgot-password-link a:hover {
+  text-decoration: underline;
+}
 .spinner-page,
 .spinner-wrap {
   display: flex;

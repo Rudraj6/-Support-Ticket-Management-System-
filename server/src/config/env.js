@@ -13,6 +13,8 @@ function loadEnv() {
     clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
     adminEmail: process.env.ADMIN_EMAIL,
     adminPassword: process.env.ADMIN_PASSWORD,
+    emailApiKey: process.env.RESEND_API_KEY,
+    emailFrom: process.env.EMAIL_FROM || 'Support Desk <onboarding@resend.dev>',
   };
   if (env.nodeEnv !== 'test') {
     const missing = ['mongoUri', 'jwtSecret'].filter((key) => !env[key]);

@@ -14,6 +14,20 @@ module.exports = (controller, auth) => {
   });
   router.post('/register', authLimiter, validators.register, validate, controller.register);
   router.post('/login', authLimiter, validators.login, validate, controller.login);
+  router.post(
+    '/forgot-password',
+    authLimiter,
+    validators.forgotPassword,
+    validate,
+    controller.forgotPassword,
+  );
+  router.post(
+    '/reset-password',
+    authLimiter,
+    validators.resetPassword,
+    validate,
+    controller.resetPassword,
+  );
   router.post('/logout', controller.logout);
   router.get('/me', auth, controller.me);
   return router;
