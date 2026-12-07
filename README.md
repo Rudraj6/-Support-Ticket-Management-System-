@@ -150,7 +150,9 @@ These screenshots show the login page, a user's ticket dashboard, and the admini
 | ----------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | ![Support Desk login page](docs/screenshots/login-page.png) | ![User ticket dashboard](docs/screenshots/user-dashboard.png) | ![Admin ticket dashboard](docs/screenshots/admin-dashboard.png) |
 
-[Watch the screen recording](docs/screenshots/support-ticket-demo.mp4).
+The screen recording is stored with Git LFS because it is larger than GitHub's normal file preview limit. GitHub may show a size warning on the file page instead of playing it inline. Use the direct media link to download or open the MP4:
+
+[Download / watch the screen recording](https://media.githubusercontent.com/media/Rudraj6/-Support-Ticket-Management-System-/refs/heads/main/docs/screenshots/support-ticket-demo.mp4).
 
 ## Known limitations
 
